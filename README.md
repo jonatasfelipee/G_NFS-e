@@ -13,7 +13,8 @@ Robô em Python que entra no [Emissor Nacional da NFS-e](https://www.nfse.gov.br
 - [O problema](#-o-problema)
 - [Como funciona](#-como-funciona)
 - [Como foi feito](#️-como-foi-feito)
-- [Como instalar e usar](#-como-instalar-e-usar)
+- [Como instalar e usar no Windows](#-como-instalar-e-usar-no-windows)
+- [Como instalar e usar no Linux](#-como-instalar-e-usar-no-linux)
 - [Segurança contra nota duplicada](#️-segurança-contra-nota-duplicada)
 - [Problemas comuns](#-problemas-comuns)
 - [Limitações](#-limitações)
@@ -98,9 +99,9 @@ flowchart TD
 | `nova_nota` | Volta ao início para a próxima nota |
 | `processar` | Controla a fila, o registro e os erros |
 
-## 💻 Como instalar e usar
+## 💻 Como instalar e usar no Windows
 
-Feito para **Windows**.
+Usa Linux? Vá para a [seção do Linux](#-como-instalar-e-usar-no-linux).
 
 ### 📥 Passo 1: instalar o Python
 
@@ -162,6 +163,68 @@ Fim: 2 emitida(s), 0 com erro.
 ```
 
 Os PDFs (DANFSe) podem ser baixados no portal, em **NFS-e emitidas**.
+
+## 🐧 Como instalar e usar no Linux
+
+Os arquivos `.bat` são só do Windows. No Linux, tudo é feito pelo terminal.
+
+> As instruções abaixo ainda não foram testadas em uma máquina Linux com o portal real. Faça o ensaio antes de emitir.
+
+### 📥 Passo 1: instalar o Python
+
+| Distribuição | Comando |
+|---|---|
+| Arch, Omarchy, Manjaro | `sudo pacman -S --needed python chromium` |
+| Ubuntu, Debian, Mint | `sudo apt install python3 python3-venv` |
+| Fedora | `sudo dnf install python3` |
+
+### 📦 Passo 2: baixar o projeto e instalar
+
+No GitHub, clique em **Code → Download ZIP**, extraia, abra o terminal dentro da pasta e rode:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m playwright install chromium
+```
+
+- **Ubuntu ou Debian:** se faltarem bibliotecas do sistema, rode `.venv/bin/python -m playwright install --with-deps chromium`.
+- **Arch e derivados:** pode aparecer um aviso de sistema não suportado oficialmente. Continue e não use `--with-deps`.
+
+### ⚙️ Passo 3: configurar
+
+```bash
+cp -n config.exemplo.ini config.ini
+nano config.ini
+```
+
+Preencha como explicado no [passo 3 do Windows](#️-passo-3-configurar). Para salvar no `nano`: Ctrl+O, Enter e Ctrl+X.
+
+### ▶️ Passo 4: usar
+
+| O que fazer | Comando |
+|---|---|
+| Criar a planilha | `.venv/bin/python emissor_web.py --criar-modelo` |
+| Ensaiar (não emite) | `.venv/bin/python emissor_web.py --ensaio` |
+| Emitir as notas | `.venv/bin/python emissor_web.py` |
+
+Preencha o `notas.xlsx` no LibreOffice, mantenha o formato `.xlsx` e feche o arquivo antes de executar.
+
+> ⚠️ **Vindo do Windows?** Copie também a pasta `notas_emitidas`. É o registro que impede emitir a mesma nota duas vezes.
+
+### 🌐 Se o navegador não abrir
+
+Instale o Chromium da sua distribuição e, no `emissor_web.py`, troque:
+
+```python
+navegador = p.chromium.launch(headless=False, slow_mo=100)
+```
+
+por (confira o caminho com `which chromium`):
+
+```python
+navegador = p.chromium.launch(executable_path="/usr/bin/chromium", headless=False, slow_mo=100)
+```
 
 ## 🛡️ Segurança contra nota duplicada
 
